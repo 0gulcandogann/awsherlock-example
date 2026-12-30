@@ -12,6 +12,9 @@ jobs:
   workflows:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      security-events: write  # Only for the upload below.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,4 +24,9 @@ jobs:
           python-version: '3.13'
       - run: pip install awsherlock==0.27.0
       # Exits with 3 for a finding of high severity, and with 1 if a file could not be read.
-      - run: awsherlock cicd . --fail-on high
+      - run: awsherlock cicd . --output sarif --fail-on high > awsherlock.sarif
+      # Pull requests from forks may not upload. They still get the result of the step above.
+      - if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: awsherlock.sarif
