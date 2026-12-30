@@ -7,7 +7,8 @@ outside in scripts, stored AWS keys, actions that are not pinned and tokens that
 It needs no AWS account and no secret. Copy
 [`.github/workflows/awsherlock.yml`](.github/workflows/awsherlock.yml) into your repository.
 
-The job fails when there is a finding of high severity. The log has every finding as JSON, with its file and line.
+The job fails when there is a finding of high severity. Every finding is under **Security**, **Code scanning**, and in the
+pull request at its file and line. This is free for public repositories.
 
 To look around on your own computer, without an AWS account:
 
